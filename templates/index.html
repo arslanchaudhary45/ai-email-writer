@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Drafts saved</div><div class="value">{{ stats.drafts }}</div></div>
+  <div class="stat"><div class="label">Purposes used</div><div class="value">{{ stats.purposes }}</div></div>
+  <div class="stat"><div class="label">Purposes available</div><div class="value">{{ purposes|length }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Write an email</h2>
+  <p class="help">Pick a purpose and a tone, fill in the details, and get a professional draft you can copy, edit and save.</p>
+  <form method="post" action="{{ url_for('generate') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="purpose">Purpose</label>
+        <select id="purpose" name="purpose">
+          {% for p in purposes %}
+          <option value="{{ p }}" {{ 'selected' if form.get('purpose', 'follow-up') == p else '' }}>{{ labels[p] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="tone">Tone</label>
+        <select id="tone" name="tone">
+          {% for t in tones %}
+          <option value="{{ t }}" {{ 'selected' if form.get('tone', 'formal') == t else '' }}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="recipient">To (recipient name)</label>
+        <input type="text" id="recipient" name="recipient" placeholder="e.g. Ms. Sara Ali" value="{{ form.get('recipient', '') }}">
+      </div>
+      <div class="field">
+        <label for="sender">From (your name)</label>
+        <input type="text" id="sender" name="sender" placeholder="e.g. Arslan Nasir" value="{{ form.get('sender', '') }}">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="topic">Topic</label>
+        <input type="text" id="topic" name="topic" placeholder="e.g. my interview last Tuesday" value="{{ form.get('topic', '') }}">
+      </div>
+      <div class="field">
+        <label for="company">Company (job applications)</label>
+        <input type="text" id="company" name="company" placeholder="e.g. Niblox Solutions" value="{{ form.get('company', '') }}">
+      </div>
+      <div class="field">
+        <label for="role">Role (job applications)</label>
+        <input type="text" id="role" name="role" placeholder="e.g. Software Engineer" value="{{ form.get('role', '') }}">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="details">Details to include</label>
+        <textarea id="details" name="details" rows="3" placeholder="Any extra context, dates, numbers or points the email should mention...">{{ form.get('details', '') }}</textarea>
+      </div>
+    </div>
+    <button class="btn" type="submit">Generate draft</button>
+  </form>
+</div>
+
+{% if result %}
+<div class="card">
+  <h2>Your draft</h2>
+  <p><strong>Subject:</strong> {{ result.subject }} <button class="btn small secondary" type="button" data-copy="{{ result.subject }}">Copy subject</button></p>
+  <pre style="white-space: pre-wrap; font-family: inherit;">{{ result.body }}</pre>
+  <div class="btn-row">
+    <button class="btn secondary" type="button" data-copy="{{ result.body }}">Copy email</button>
+  </div>
+  <form method="post" action="{{ url_for('save') }}" style="margin-top: 12px;">
+    {% for key, value in form.items() %}
+    <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endfor %}
+    <button class="btn" type="submit">Save this draft</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Saved drafts</h2>
+  {% if drafts %}
+  <table>
+    <thead><tr><th>Subject</th><th>Purpose</th><th>Tone</th><th>To</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for d in drafts %}
+      <tr>
+        <td><strong>{{ d.subject }}</strong></td>
+        <td><span class="badge indigo">{{ labels[d.purpose] }}</span></td>
+        <td>{{ d.tone }}</td>
+        <td>{{ d.recipient }}</td>
+        <td>{{ d.created }}</td>
+        <td>
+          <div class="btn-row">
+            <a class="btn small" href="{{ url_for('view', draft_id=d.id) }}">View / edit</a>
+            <form class="inline" method="post" action="{{ url_for('delete', draft_id=d.id) }}">
+              <button class="btn small danger" type="submit" data-confirm="Delete draft '{{ d.subject }}'?">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No drafts saved yet. Generate one above and save it.</p>
+  {% endif %}
+</div>
+{% endblock %}

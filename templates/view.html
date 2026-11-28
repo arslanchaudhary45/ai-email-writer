@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>{{ draft.subject }}</h2>
+  <p class="help">{{ draft.purpose }} &middot; {{ draft.tone }} tone &middot; to {{ draft.recipient }} &middot; saved {{ draft.created }}</p>
+  <form method="post" action="{{ url_for('edit', draft_id=draft.id) }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="body">Email body (edit freely)</label>
+        <textarea id="body" name="body" rows="12">{{ draft.body }}</textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" type="submit">Save changes</button>
+      <button class="btn secondary" type="button" data-copy="{{ draft.body }}">Copy email</button>
+      <a class="btn secondary" href="{{ url_for('index') }}">Back to drafts</a>
+    </div>
+  </form>
+  <form class="inline" method="post" action="{{ url_for('delete', draft_id=draft.id) }}" style="margin-top: 12px;">
+    <button class="btn danger" type="submit" data-confirm="Delete draft '{{ draft.subject }}'?">Delete draft</button>
+  </form>
+</div>
+{% endblock %}
